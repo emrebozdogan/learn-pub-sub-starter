@@ -27,6 +27,12 @@ func main() {
 	defer ch.Close()
 	fmt.Println("Connected to RabbitMQ")
 	fmt.Println("Starting Peril server...")
+	newCh, _, err := pubsub.DeclareAndBind(conn, routing.ExchangePerilTopic, "game_logs", routing.GameLogSlug, "durable")
+	if err != nil {
+		fmt.Println("Failed to declare and bind queue:", err)
+		return
+	}
+	defer newCh.Close()
 	gamelogic.PrintServerHelp()
 OuterLoop:
 	for {
