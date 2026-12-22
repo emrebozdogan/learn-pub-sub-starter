@@ -32,6 +32,38 @@ func main() {
 		return
 	}
 	defer ch.Close()
+	gameState := gamelogic.NewGameState(username)
+OuterLoop:
+	for {
+		input := gamelogic.GetInput()
+		if len(input) == 0 {
+			continue
+		}
+
+		switch input[0] {
+		case "spawn":
+			gameState.CommandSpawn(input)
+		case "move":
+			_, err := gameState.CommandMove(input)
+			if err != nil {
+				fmt.Println("Error:", err)
+				continue
+			}
+			fmt.Println("Move commend executed successfully.")
+		case "status":
+			gameState.CommandStatus()
+		case "help":
+			gamelogic.PrintClientHelp()
+		case "spam":
+			fmt.Println("Spamming not allowed yet!")
+		case "quit":
+			gamelogic.PrintQuit()
+			break OuterLoop
+		default:
+			fmt.Println("Unknown command. Type 'spawn', 'move', 'status', 'help', or 'quit'.")
+			continue
+		}
+	}
 
 	signalCh := make(chan os.Signal, 1)
 	signal.Notify(signalCh, os.Interrupt)
